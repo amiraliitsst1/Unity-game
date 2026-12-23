@@ -12,7 +12,7 @@ on:
         description: "Unity editor version"
         default: "2022.3.62f1"
   push:
-    branches: [main]
+    branches: ["**"]
     tags: ["v*"]
 
 concurrency:
@@ -42,6 +42,22 @@ jobs:
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
             echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check Unity license secrets
+        if: steps.gate.outputs.skip != 'true'
+        env:
+          UNITY_LICENSE_SECRET: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL_SECRET: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD_SECRET: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if [ -n "$UNITY_LICENSE_SECRET" ]; then
+            echo "Unity license file found in secrets."
+          elif [ -n "$UNITY_EMAIL_SECRET" ] && [ -n "$UNITY_PASSWORD_SECRET" ]; then
+            echo "Unity account credentials found in secrets."
+          else
+            echo "::error title=Unity license missing::Add a repository secret named UNITY_LICENSE with the contents of your .ulf file (or UNITY_EMAIL plus UNITY_PASSWORD, plus UNITY_SERIAL for Pro). Path: Settings > Secrets and variables > Actions > New repository secret. Then run this workflow again."
+            exit 1
           fi
 
       - name: Checkout
