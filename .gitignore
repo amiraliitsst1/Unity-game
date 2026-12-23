@@ -1,0 +1,63 @@
+# Unity generated
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# IDE
+.vs/
+.idea/
+.vscode/
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+sysinfo.txt
+
+# Builds
+*.apk
+*.aab
+*.unitypackage
+*.app
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+keystore.properties
+signing.properties
+*.bundle
+
+# Local secrets (never commit Unity license or signing data)
+.env
+.env.*
+!.env.example
+secrets/
+license/
+*.ulf
+*.xml.enc
+*.alf
+
+# Local compile check tool output
+Tools/CompileCheck/bin/
+Tools/CompileCheck/obj/
+
+# OS
+.DS_Store
+Thumbs.db
