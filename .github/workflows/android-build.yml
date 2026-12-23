@@ -45,19 +45,19 @@ jobs:
           fi
 
       - name: Check Unity license secrets
+        id: license
         if: steps.gate.outputs.skip != 'true'
         env:
           UNITY_LICENSE_SECRET: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL_SECRET: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD_SECRET: ${{ secrets.UNITY_PASSWORD }}
         run: |
-          if [ -n "$UNITY_LICENSE_SECRET" ]; then
-            echo "Unity license file found in secrets."
-          elif [ -n "$UNITY_EMAIL_SECRET" ] && [ -n "$UNITY_PASSWORD_SECRET" ]; then
-            echo "Unity account credentials found in secrets."
+          if [ -n "$UNITY_LICENSE_SECRET" ] || { [ -n "$UNITY_EMAIL_SECRET" ] && [ -n "$UNITY_PASSWORD_SECRET" ]; }; then
+            echo "has_license=true" >> "$GITHUB_OUTPUT"
+            echo "Unity license secrets found. The build can start."
           else
-            echo "::error title=Unity license missing::Add a repository secret named UNITY_LICENSE with the contents of your .ulf file (or UNITY_EMAIL plus UNITY_PASSWORD, plus UNITY_SERIAL for Pro). Path: Settings > Secrets and variables > Actions > New repository secret. Then run this workflow again."
-            exit 1
+            echo "has_license=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Unity license missing::No Unity license in repository secrets, so no APK can be built. Add UNITY_LICENSE (full contents of Unity_lic.ulf) plus UNITY_EMAIL and UNITY_PASSWORD under Settings > Secrets and variables > Actions. Then run this workflow again."
           fi
 
       - name: Checkout
@@ -102,7 +102,7 @@ jobs:
           fi
 
       - name: Build with GameCI
-        if: steps.gate.outputs.skip != 'true'
+        if: steps.gate.outputs.skip != 'true' && steps.license.outputs.has_license == 'true'
         uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -117,14 +117,14 @@ jobs:
           allowDirtyBuild: true
 
       - name: Collect output
-        if: steps.gate.outputs.skip != 'true'
+        if: steps.gate.outputs.skip != 'true' && steps.license.outputs.has_license == 'true'
         run: |
           mkdir -p artifacts
           find Builds -type f \( -name '*.apk' -o -name '*.aab' \) -exec cp {} artifacts/ \; 2>/dev/null || true
           ls -la artifacts
 
       - name: Upload artifact
-        if: steps.gate.outputs.skip != 'true'
+        if: steps.gate.outputs.skip != 'true' && steps.license.outputs.has_license == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: IranHighway-${{ matrix.target }}

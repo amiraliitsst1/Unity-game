@@ -104,11 +104,21 @@ Assets/
 | `ANDROID_KEYALIAS_NAME` | نام alias |
 | `ANDROID_KEYALIAS_PASS` | رمز alias |
 
-### گرفتن `UNITY_LICENSE`
+### گرفتن `UNITY_LICENSE` (لایسنس رایگان Personal)
 
-1. در مخزن، Action به نام **Request Unity Activation File** را یک بار اجرا کنید یا دستی از نمونه GameCI استفاده کنید و فایل `.alf` بگیرید.
-2. فایل `.alf` را در <https://license.unity3d.com/manual> بارگذاری کنید و `.ulf` بگیرید.
-3. محتوای `.ulf` را در Secret به نام `UNITY_LICENSE` بگذارید.
+1. **Unity Hub** را نصب کنید و با همان حسابی که در CI استفاده می‌شود وارد شوید.
+2. بروید به `Preferences → Licenses → Add` و **Get a free personal license** را بزنید. فقط دیدن لایسنس در Hub کافی نیست؛ باید مرحله Add کامل شود تا فایل ساخته شود.
+3. فایل `Unity_lic.ulf` را از یکی از این مسیرها بردارید:
+   - ویندوز: `C:\ProgramData\Unity\Unity_lic.ulf`
+   - مک: `/Library/Application Support/Unity/Unity_lic.ulf`
+   - لینوکس: `~/.local/share/unity3d/Unity/Unity_lic.ulf`
+4. کل محتوای فایل را در Secret به نام `UNITY_LICENSE` بگذارید.
+5. `UNITY_EMAIL` و `UNITY_PASSWORD` را هم بسازید (GameCI برای فعال‌سازی مجدد در هر بیلد لازم دارد).
+   رمز بدون کاراکتر خاص بهتر است.
+
+> روش قدیمی «آپلود فایل `.alf` در license.unity3d.com/manual» دیگر برای Personal کار نمی‌کند. از Unity Hub استفاده کنید.
+
+اگر Secretها نباشند، گردش کار اجرا می‌شود ولی مرحله بیلد را با یک هشدار رد می‌کند و APK ساخته نمی‌شود.
 
 ### ساخت keystore (روی کامپیوتر خودتان)
 
